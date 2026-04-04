@@ -1,0 +1,103 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Edit Task{% endblock %}
+{% block content %}
+<h1 class="page-title" style="margin-bottom: 24px;">Edit Task: {{ task.title }}</h1>
+<div style="max-width: 600px; border: 1px solid var(--border-color); padding: 24px; border-radius: 8px; background: var(--bg-color);">
+    <form method="post" action="{{ url_for('edit_task', id=task.id) }}" style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+            <label style="font-weight: 500; font-size: 14px; margin-bottom: 6px; display: block;">Task Type</label>
+
+            <select name="category" id="category" required
+                style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 10px;">
+                <option value="">-- Select Type --</option>
+                <option value="SDLC">SDLC</option>
+                <option value="STLC">STLC</option>
+            </select>
+
+            <select name="title" id="task" required
+                style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 10px;">
+                <option value="">-- Select Task --</option>
+            </select>
+
+            <input type="text" name="custom_title" id="custom-task"
+            placeholder="Enter custom task"
+            style="display:none; width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+        </div>
+        <div>
+            <label style="font-weight: 500; font-size: 14px; margin-bottom: 6px; display: block;">Description</label>
+            <textarea name="description" rows="4" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); resize: vertical;">{{ task.description }}</textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+                <label style="font-weight: 500; font-size: 14px; margin-bottom: 6px; display: block;">Deadline Date</label>
+                <input type="date" name="deadline" value="{{ task.deadline }}" class="deadline-input" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color);">
+            </div>
+            <div>
+                <label style="font-weight: 500; font-size: 14px; margin-bottom: 6px; display: block;">Due Time</label>
+                <input type="time" name="due_time" value="{{ task.due_time }}" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color);">
+            </div>
+        </div>
+        <div>
+            <label style="font-weight: 500; font-size: 14px; margin-bottom: 6px; display: block;">Priority</label>
+            <select name="priority" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color);">
+                <option value="Low" {% if task.priority == 'Low' %}selected{% endif %}>Low</option>
+                <option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="High" {% if task.priority == 'High' %}selected{% endif %}>High</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+            <a href="{{ url_for('tl_dashboard') }}" class="btn" style="flex: 1; text-align: center; border: 1px solid var(--border-color); text-decoration: none; color: var(--text-color);">Cancel</a>
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let today = new Date();
+    today.setDate(today.getDate() + 1); // tomorrow
+
+    let minDate = today.toISOString().split('T')[0];
+
+    document.querySelectorAll('.deadline-input').forEach(input => {
+        input.setAttribute("min", minDate);
+    });
+});
+</script>
+<script>
+const taskOptions = {
+    SDLC: ["Requirement", "Design", "Development", "Deployment", "Maintenance", "Other"],
+    STLC: ["Requirement Analysis", "Test Planning", "Test Case Design", "Test Execution", "Test Closure", "Other"]
+};
+
+document.addEventListener("change", function(e) {
+
+    if (e.target.id === "category") {
+        let taskDropdown = document.getElementById("task");
+        let selected = e.target.value;
+
+        taskDropdown.innerHTML = '<option value="">-- Select Task --</option>';
+
+        if (taskOptions[selected]) {
+            taskOptions[selected].forEach(t => {
+                let option = document.createElement("option");
+                option.value = t;
+                option.textContent = t;
+                taskDropdown.appendChild(option);
+            });
+        }
+    }
+
+    if (e.target.id === "task") {
+        let custom = document.getElementById("custom-task");
+
+        if (e.target.value === "Other") {
+            custom.style.display = "block";
+            custom.required = true;
+        } else {
+            custom.style.display = "none";
+            custom.required = false;
+        }
+    }
+});
+</script>
+{% endblock %}

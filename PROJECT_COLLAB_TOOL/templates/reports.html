@@ -1,0 +1,255 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Reports & Analytics — ConnectX{% endblock %}
+
+{% block content %}
+<div style="padding-top: 64px; max-width: 1400px; margin: 0 auto; padding-left: 20px; padding-right: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+        <div>
+            <h1 class="page-title" style="margin: 0;">Business Intelligence & Reports</h1>
+            <p class="page-subtitle" style="margin: 4px 0 0 0;">Comprehensive insights into organizational productivity and project health.</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button onclick="window.print()" class="btn btn-outline" style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        <div class="report-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div class="card-label">Overall Completion</div>
+                <div style="padding: 4px 8px; border-radius: 6px; background: rgba(46, 204, 113, 0.1); color: #2ecc71; font-size: 11px; font-weight: 700;">LIVE</div>
+            </div>
+            <div class="card-value" id="stat-completion">—%</div>
+            <div style="margin-top: 12px; height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden;">
+                <div id="completion-bar" style="height: 100%; background: #2ecc71; width: 0%; transition: width 1s ease;"></div>
+            </div>
+        </div>
+        <div class="report-card">
+            <div class="card-label">Active Projects</div>
+            <div class="card-value" id="stat-projects">—</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Across all workspaces</div>
+        </div>
+        <div class="report-card">
+            <div class="card-label">Total Backlog</div>
+            <div class="card-value" id="stat-tasks">—</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Tasks to be completed</div>
+        </div>
+        <div class="report-card">
+            <div class="card-label">Talent Pool</div>
+            <div class="card-value" id="stat-members">—</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Active collaborators</div>
+        </div>
+    </div>
+
+    <!-- Main Analytics Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+        <!-- Distribution Column -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="chart-container">
+                <h3 class="chart-title">Task Ecosystem Status</h3>
+                <div id="status-chart"></div>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Workload Priority Matrix</h3>
+                <div id="priority-chart"></div>
+            </div>
+        </div>
+
+        <!-- Performance Column -->
+        <div class="chart-container">
+            <h3 class="chart-title">Inter-Team Performance</h3>
+            <div id="workload-chart" style="margin-top: 20px;"></div>
+            <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 12px; color: var(--text-secondary);">Individual Metrics</h4>
+                <div id="team-table" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Project Health Table -->
+    <div class="chart-container" style="margin-bottom: 40px;">
+        <h3 class="chart-title">Project Portfolio Health</h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 12px;">
+                        <th style="padding: 12px 0;">PROJECT NAME</th>
+                        <th style="padding: 12px 0;">TASK PROGRESS</th>
+                        <th style="padding: 12px 0;">OVERDUE</th>
+                        <th style="padding: 12px 0;">HEALTH STATUS</th>
+                        <th style="padding: 12px 0; text-align: right;">ANALYTICS</th>
+                    </tr>
+                </thead>
+                <tbody id="project-health-table"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .report-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transition: transform 0.2s ease;
+    }
+    .report-card:hover {
+        transform: translateY(-4px);
+    }
+    .card-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    .card-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+    .chart-container {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .chart-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--text-color);
+    }
+</style>
+
+<script>
+    let rawData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/reports/data');
+            rawData = await response.json();
+            
+            initSummary(rawData.summary);
+            initStatusChart(rawData.status_distribution);
+            initPriorityChart(rawData.priority_distribution);
+            initWorkloadChart(rawData.workload);
+            initProjectHealth(rawData.projects);
+        } catch (err) {
+            console.error("Failed to load report data:", err);
+        }
+    });
+
+    function initSummary(summary) {
+        document.getElementById('stat-projects').innerText = summary.total_projects;
+        document.getElementById('stat-tasks').innerText = summary.total_tasks;
+        document.getElementById('stat-completion').innerText = summary.avg_completion + '%';
+        document.getElementById('stat-members').innerText = summary.total_members;
+        document.getElementById('completion-bar').style.width = summary.avg_completion + '%';
+    }
+
+    function initStatusChart(dist) {
+        const isDark = document.body.classList.contains('dark-mode');
+        const options = {
+            series: [dist['To Do'], dist['In Progress'], dist['Done']],
+            chart: { type: 'donut', height: 280, foreColor: isDark ? '#e0e0e0' : '#333' },
+            labels: ['Backlog', 'Processing', 'Optimized'],
+            colors: ['#a9a9a9', '#f39c12', '#31c48d'],
+            legend: { position: 'bottom', markers: { radius: 12 } },
+            stroke: { show: false },
+            theme: { mode: isDark ? 'dark' : 'light' },
+            plotOptions: { pie: { donut: { size: '75%', labels: { show: true, total: { show: true, label: 'TOTAL TASKS', color: isDark ? '#fff' : '#333' } } } } }
+        };
+        new ApexCharts(document.querySelector("#status-chart"), options).render();
+    }
+
+    function initPriorityChart(dist) {
+        const isDark = document.body.classList.contains('dark-mode');
+        const options = {
+            series: [{ name: 'Tasks', data: [dist['High'], dist['Medium'], dist['Low']] }],
+            chart: { type: 'bar', height: 280, toolbar: { show: false }, foreColor: isDark ? '#e0e0e0' : '#333' },
+            colors: ['#ff4444', '#f1c40f', '#3498db'],
+            plotOptions: { bar: { distributed: true, borderRadius: 6, columnWidth: '50%' } },
+            xaxis: { categories: ['High', 'Medium', 'Low'], axisBorder: { show: false } },
+            legend: { show: false },
+            dataLabels: { enabled: true },
+            theme: { mode: isDark ? 'dark' : 'light' }
+        };
+        new ApexCharts(document.querySelector("#priority-chart"), options).render();
+    }
+
+    function initWorkloadChart(workload) {
+        const isDark = document.body.classList.contains('dark-mode');
+        const options = {
+            series: [
+                { name: 'Completed', data: workload.map(w => w.completed) },
+                { name: 'Pending', data: workload.map(w => w.pending) }
+            ],
+            chart: { type: 'bar', height: 350, stacked: true, toolbar: { show: false }, foreColor: isDark ? '#e0e0e0' : '#333' },
+            xaxis: { categories: workload.map(w => w.username) },
+            colors: ['#31c48d', '#5c6bf2'],
+            theme: { mode: isDark ? 'dark' : 'light' },
+            legend: { position: 'top', horizontalAlign: 'left' }
+        };
+        new ApexCharts(document.querySelector("#workload-chart"), options).render();
+
+        // Populate mini team table
+        const teamBody = document.getElementById('team-table');
+        workload.forEach(u => {
+            const row = document.createElement('div');
+            row.style = "display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--hover-bg); border-radius: 8px;";
+            row.innerHTML = `
+                <div style="font-size: 13px; font-weight: 500;">${u.username}</div>
+                <div style="display: flex; gap: 12px; font-size: 12px;">
+                    <span style="color: #31c48d;">✔ ${u.completed}</span>
+                    <span style="color: var(--text-muted);">⌛ ${u.pending}</span>
+                </div>
+            `;
+            teamBody.appendChild(row);
+        });
+    }
+
+    function initProjectHealth(projects) {
+        const table = document.getElementById('project-health-table');
+        projects.forEach(p => {
+            const healthColor = p.health === 'On Track' ? '#31c48d' : (p.health === 'At Risk' ? '#f1c40f' : '#ff4444');
+            const row = document.createElement('tr');
+            row.style = "border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-primary);";
+            row.innerHTML = `
+                <td style="padding: 16px 0; font-weight: 500;">${p.title}</td>
+                <td style="padding: 16px 0;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="flex: 1; max-width: 100px; height: 6px; background: var(--bg-main); border-radius: 3px; overflow: hidden;">
+                            <div style="height: 100%; background: #2383e2; width: ${p.progress}%;"></div>
+                        </div>
+                        <span style="font-size: 11px; min-width: 30px;">${p.progress}%</span>
+                    </div>
+                </td>
+                <td style="padding: 16px 0; color: ${p.overdue > 0 ? '#ff4444' : 'inherit'}; font-weight: ${p.overdue > 0 ? '600' : '400'};">
+                    ${p.overdue}
+                </td>
+                <td style="padding: 16px 0;">
+                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; border: 1px solid ${healthColor}; color: ${healthColor}; font-size: 11px; font-weight: 600;">
+                        <span style="width: 6px; height: 6px; border-radius: 50%; background: ${healthColor};"></span>
+                        ${p.health}
+                    </div>
+                </td>
+                <td style="padding: 16px 0; text-align: right;">
+                    <a href="/workspace/project/${p.id}" style="color: var(--primary-color); text-decoration: none; font-size: 12px;">Details</a>
+                </td>
+            `;
+            table.appendChild(row);
+        });
+    }
+</script>
+
+{% endblock %}
